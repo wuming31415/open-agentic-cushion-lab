@@ -1,0 +1,82 @@
+{
+  "brand": "Open Cushion Lab",
+  "networks": [
+    {
+      "name": "cushion_advisor",
+      "front_man": "cushion_advisor",
+      "hocon": "./cushion_advisor.network.json",
+      "description": "Audit your emergency liquidity cushion, flag 7-day redemption penalties and rolling bond lockups, simulate redemptions, and adjust scenario holdings in your browser.",
+      "tags": [
+        "agentified-website",
+        "personal-finance-math",
+        "liquidity-audit"
+      ],
+      "sample_queries": [
+        "Audit my current liquidity cushion coverage, target gap, and any 7-day redemption penalty traps.",
+        "Simulate redeeming Short-Duration Bond Fund A today and tell me the fee and projected coverage.",
+        "Add a new $2,000 open bond fund held for 2 days with a 1.5% early redemption penalty.",
+        "Reset the portfolio back to the default $10,000 sample data.",
+        "Connect to my live bank account and redeem my bond fund automatically."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "cushion_advisor",
+    "front_man": "cushion_advisor",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1453b8"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "cushion_advisor",
+        "front_man": "cushion_advisor",
+        "aliases": [
+          "cushion_advisor"
+        ],
+        "url": "cushion_advisor"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_cushion_state",
+      "simulate_redemption",
+      "update_profile",
+      "add_holding",
+      "remove_holding",
+      "reset_sample_portfolio"
+    ]
+  }
+}

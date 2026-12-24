@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Open Cushion &amp; Bond Lockup Lab — Open Agentic Web</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script type="module" src="app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="badge">Open Agentic Web · MVP Profile 0.3</div>
+      <h1>Open Cushion &amp; Bond Lockup Lab</h1>
+      <p class="subtitle">Deterministic liquidity cushion calculator, 7-day redemption penalty detector, and rolling bond-lockup analyzer — runnable standalone in your browser or through an interconnected AI agent.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p id="sample-notice" class="notice">All built-in balances and holdings are fictional illustrative data. No bank accounts are connected and no data is stored on a server.</p>
+
+    <section class="card" aria-labelledby="kpi-heading">
+      <div class="section-head">
+        <h2 id="kpi-heading">Portfolio Snapshot</h2>
+        <span class="meta">State <strong id="state-version">v0</strong></span>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><span class="kpi-label">Total Portfolio</span><strong id="kpi-total">$10,000.00</strong></div>
+        <div class="kpi"><span class="kpi-label">T+0 Cash</span><strong id="kpi-cash">$4,000.00</strong></div>
+        <div class="kpi"><span class="kpi-label">Coverage</span><strong id="kpi-coverage">1.33 mo</strong></div>
+        <div class="kpi"><span class="kpi-label">Target Gap</span><strong id="kpi-gap">$14,000.00</strong></div>
+        <div class="kpi"><span class="kpi-label">7-Day Penalty Fee</span><strong id="kpi-penalty">$45.00</strong></div>
+        <div class="kpi"><span class="kpi-label">Locked Funds</span><strong id="kpi-locked">$3,000.00</strong></div>
+      </div>
+      <ul id="alerts-list" class="alerts"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="profile-heading">
+      <div class="section-head">
+        <h2 id="profile-heading">Emergency Cushion Profile</h2>
+        <button type="button" id="reset-sample-btn" class="btn-secondary">Reset sample data</button>
+      </div>
+      <form id="profile-form" class="form-row">
+        <div>
+          <label for="monthly-expense">Monthly Expense (USD)</label>
+          <input id="monthly-expense" type="number" step="0.01" min="0.01" value="3000" required />
+        </div>
+        <div>
+          <label for="target-months">Target Cushion (months)</label>
+          <input id="target-months" type="number" step="1" min="1" max="36" value="6" required />
+        </div>
+        <div class="align-end">
+          <button type="submit" class="btn-primary">Update profile</button>
+        </div>
+      </form>
+      <p id="profile-error" class="form-error" hidden></p>
+    </section>
+
+    <section class="card" aria-labelledby="holdings-heading">
+      <h2 id="holdings-heading">Holdings &amp; Lockup Windows</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Holding</th>
+              <th>Balance</th>
+              <th>Held / Lock</th>
+              <th>Exit Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="holdings-body"></tbody>
+        </table>
+      </div>
+
+      <h3>Add Scenario Holding</h3>
+      <form id="holding-form" class="grid-form">
+        <div>
+          <label for="h-name">Name</label>
+          <input id="h-name" type="text" maxlength="60" placeholder="e.g., Ultra-Short Bond B" required />
+        </div>
+        <div>
+          <label for="h-category">Category</label>
+          <select id="h-category">
+            <option value="cash">T+0 Cash</option>
+            <option value="money_market">Money Market</option>
+            <option value="bond_open" selected>Open Bond Fund</option>
+            <option value="bond_lock">Locked Bond Fund</option>
+          </select>
+        </div>
+        <div>
+          <label for="h-balance">Balance (USD)</label>
+          <input id="h-balance" type="number" step="0.01" min="0.01" placeholder="1000" required />
+        </div>
+        <div>
+          <label for="h-held">Held Days</label>
+          <input id="h-held" type="number" step="1" min="0" value="3" required />
+        </div>
+        <div>
+          <label for="h-lock">Lock Days</label>
+          <input id="h-lock" type="number" step="1" min="0" value="0" required />
+        </div>
+        <div>
+          <label for="h-penalty">Short-Term Penalty (%)</label>
+          <input id="h-penalty" type="number" step="0.01" min="0" max="10" value="1.5" required />
+        </div>
+        <div class="check-line">
+          <input id="h-rolling" type="checkbox" />
+          <label for="h-rolling">Auto-rolls on maturity</label>
+        </div>
+        <div class="align-end">
+          <button type="submit" class="btn-primary">Add holding</button>
+        </div>
+      </form>
+      <p id="holding-error" class="form-error" hidden></p>
+    </section>
+
+    <section class="card" aria-labelledby="sim-heading">
+      <h2 id="sim-heading">What-If Redemption Simulator</h2>
+      <form id="sim-form" class="form-row">
+        <div>
+          <label for="sim-holding">Holding</label>
+          <select id="sim-holding"></select>
+        </div>
+        <div>
+          <label for="sim-amount">Amount (optional, blank = full balance)</label>
+          <input id="sim-amount" type="number" step="0.01" min="0.01" placeholder="Full balance" />
+        </div>
+        <div class="align-end">
+          <button type="submit" class="btn-primary">Simulate</button>
+        </div>
+      </form>
+      <p id="sim-result" class="sim-output">Choose a holding and amount to preview redemption fee and coverage impact.</p>
+    </section>
+
+    <section class="card" aria-labelledby="policy-heading">
+      <h2 id="policy-heading">Scope &amp; Open Agentic Artifacts</h2>
+      <p id="policy-note" class="muted">Cannot connect live bank or brokerage accounts, execute real transfers or redemptions, file taxes, or provide licensed financial, legal, or investment advice.</p>
+      <p class="artifact-links">
+        <a href="./agent-manifest.json">agent-manifest.json</a> ·
+        <a href="./cushion_advisor.network.json">cushion_advisor.network.json</a> ·
+        <a href="./links.json">links.json</a> ·
+        <a href="./agent-mcp.json">agent-mcp.json</a>
+      </p>
+    </section>
+
+    <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask Open Cushion Lab</h2>
+      <p>Analyze liquidity cushion gaps, simulate short-term redemption fees, and update scenario holdings with your own LLM API key in the browser.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that resets your scenario before it happens.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
